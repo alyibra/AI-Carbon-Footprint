@@ -1,16 +1,18 @@
-from flask import Flask, render_template, request, jsonify
-from logic import get_token_count, calculate_interaction_pollution, format_car_time
-from constant import MODELS, REGIONS
+from flask import Blueprint, jsonify, render_template, request
 
-app = Flask(__name__)
+from .constants import MODELS
+from .logic import calculate_interaction_pollution, format_car_time, get_token_count
 
-@app.route('/')
+bp = Blueprint("main", __name__)
+
+
+@bp.route('/')
 def index():
     # Providing a default string for the textarea
     default_text = "explain to me these calculus 3 concepts: 1. Vector-valued functions..."
     return render_template('index.html', default_text=default_text)
 
-@app.route('/api/calculate', methods=['POST'])
+@bp.route('/api/calculate', methods=['POST'])
 def api_calculate():
     try:
         # Use force=True to handle cases where Content-Type header might be missing
@@ -60,6 +62,3 @@ def api_calculate():
     except Exception as e:
         print(f"Server Error: {e}")
         return jsonify({"status": "error", "message": str(e)}), 500
-    
-if __name__ == "__main__":
-    app.run(debug=True)
